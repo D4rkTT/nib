@@ -1,15 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
-project(nib VERSION 0.5.0 LANGUAGES CXX)
+
+project(nib VERSION 0.5.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-find_package(SQLite3 REQUIRED)
-if(TARGET SQLite3::SQLite3)
-    set(NIB_SQLITE_LIB SQLite3::SQLite3)
-else()
-    set(NIB_SQLITE_LIB SQLite::SQLite3)
-endif()
 
 set(ROCM_PATH "/opt/rocm" CACHE PATH "ROCm installation path")
 set(HIP_COMPILER "${ROCM_PATH}/bin/hipcc" CACHE FILEPATH "HIP compiler")
@@ -193,6 +187,7 @@ add_executable(nib
     src/vision_encoder.cpp
     src/server.cpp
     src/main.cpp
+    third_party/sqlite3/sqlite3.c
     ${NIB_FP8_HOST_SOURCES}
     ${NIB_HIP_OBJECTS}
 )
@@ -201,6 +196,7 @@ add_dependencies(nib nib_hip_objs)
 target_include_directories(nib PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite3"
     "${ROCM_PATH}/include"
 )
 
@@ -216,7 +212,7 @@ target_compile_options(nib PRIVATE -O3 -march=native -Wall -Wextra -Wno-unused-p
 
 target_link_directories(nib PRIVATE "${ROCM_PATH}/lib")
 
-target_link_libraries(nib PRIVATE amdhip64 pthread dl ${NIB_SQLITE_LIB})
+target_link_libraries(nib PRIVATE amdhip64 pthread dl)
 if(OpenMP_CXX_FOUND)
     target_link_libraries(nib PRIVATE OpenMP::OpenMP_CXX)
 endif()
